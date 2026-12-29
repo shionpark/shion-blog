@@ -23,11 +23,11 @@ export const metadata: Metadata = {
     template: "%s | Seoyoung Park",
   },
   description:
-    "데이터와 AI를 활용해 제품과 운영을 자동화하는 풀스택 개발자",
+    "흩어진 데이터를 모아 반복 업무를 자동화하고, 결과가 맞는지 끝까지 확인하는 개발자",
   openGraph: {
     title: "Seoyoung Park",
     description:
-      "데이터와 AI를 활용해 제품과 운영을 자동화하는 풀스택 개발자",
+      "흩어진 데이터를 모아 반복 업무를 자동화하고, 결과가 맞는지 끝까지 확인하는 개발자",
     url: "https://shion-blog.vercel.app",
     siteName: "Seoyoung Park",
     locale: "ko_KR",
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     card: "summary",
     title: "Seoyoung Park",
     description:
-      "데이터와 AI를 활용해 제품과 운영을 자동화하는 풀스택 개발자",
+      "흩어진 데이터를 모아 반복 업무를 자동화하고, 결과가 맞는지 끝까지 확인하는 개발자",
   },
   alternates: {
     types: {

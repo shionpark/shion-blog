@@ -3,7 +3,7 @@ import { getAllPosts } from "@/lib/posts";
 const SITE_URL = "https://shion-blog.vercel.app";
 const SITE_TITLE = "Shion Park";
 const SITE_DESCRIPTION =
-  "데이터와 AI를 활용해 제품과 운영을 자동화하는 풀스택 개발자";
+  "흩어진 데이터를 모아 반복 업무를 자동화하고, 결과가 맞는지 끝까지 확인하는 개발자";
 
 function escapeXml(text: string): string {
   return text

@@ -4,6 +4,7 @@ description: "보장분석 기능을 배포하고 세 곳의 페이지뷰를 열
 date: "2026-07-13"
 tags: ["Analytics", "Mixpanel", "GA4", "버그", "데이터분석"]
 published: true
+featured: true
 ---
 
 ## 숫자가 다 달랐다

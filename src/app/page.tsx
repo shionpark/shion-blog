@@ -63,8 +63,7 @@ export default function Home() {
         />
         <h1 className="text-base font-bold mb-2">Seoyoung Park</h1>
         <p className="text-[15px] leading-[1.65] mb-5">
-          사용자 경험 설계부터 구현·개선까지, 제품이 더 나아지는 과정을 만드는 프론트엔드 개발자입니다.
-          복잡한 도메인을 쉬운 인터페이스로, 반복되는 작업을 자동화로 바꿉니다.
+          흩어진 데이터를 모아 반복 업무를 자동화하고, 결과가 맞는지 끝까지 확인하는 개발자입니다.
         </p>
         <div className="flex gap-3.5">
           {SOCIAL_LINKS.map(({ href, label, icon }) => (

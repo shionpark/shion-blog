@@ -8,7 +8,7 @@ export function WebsiteJsonLd() {
     "@type": "WebSite",
     name: "Seoyoung Park",
     url: SITE_URL,
-    description: "사용자 경험 설계부터 구현·개선까지, 제품이 더 나아지는 과정을 만드는 프론트엔드 개발자",
+    description: "흩어진 데이터를 모아 반복 업무를 자동화하고, 결과가 맞는지 끝까지 확인하는 개발자",
     author: {
       "@type": "Person",
       name: "박서영",

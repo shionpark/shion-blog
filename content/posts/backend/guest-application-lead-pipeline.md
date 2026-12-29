@@ -1,9 +1,10 @@
 ---
 title: "신청이 어디서 왔는지 남기기 — 비회원 신청과 Meta 리드를 한 DB로"
-description: "웹 비회원 폼, 카카오봇, Meta 리드 광고로 따로 들어오던 매칭 신청을 DB로 모으고 UTM을 남긴 과정. 같은 리드가 10분마다 다시 들어오던 버그의 원인은 구글 시트가 긴 숫자를 숫자로 바꾼 것이었다."
+description: "웹 비회원 폼, 카카오봇, Meta 리드 광고로 따로 들어오던 매칭 신청을 DB로 모으고 UTM을 남긴 과정. 배포 뒤 같은 리드가 시트에 10분마다 다시 쌓이던 문제를 고친 기록."
 date: "2026-08-31"
 tags: ["NestJS", "Meta Ads", "Google Sheets", "UTM", "파이프라인"]
 published: true
+featured: true
 ---
 
 ## 어디서 온 신청인지 알 수 없었다
@@ -27,34 +28,41 @@ published: true
 - 8월 11일에 `NonMemberApplication`에 `utm_source`, `utm_medium`, `utm_campaign` 컬럼을 더하고, 신청 DTO와 서비스에서 `utmCampaign`을 받아 저장하게 했다. 컨트롤러가 값을 넘기지 않는 누락도 같은 날 고쳤다.
 - 8월 12일에는 프런트에서 커넥트 신청 때 `utmCampaign`을 보내고, Mixpanel과 GTM 이벤트에도 UTM 속성을 붙였다.
 
-## Meta 리드를 손으로 옮기던 것을 10분마다
+## Meta 리드를 10분마다 DB로
 
-Meta 리드 광고로 들어온 사람은 CSV로 받아 사람이 옮기고 있었다. 7월 24일에 CSV를 `NonMemberApplication`에 넣는 스크립트를 먼저 만들고, 8월 18일에 `SheetLeadImportModule`로 바꿔 올렸다. 10분마다 두 단계가 돈다.
+7월 24일에 Meta에서 받은 CSV를 `NonMemberApplication`에 넣는 스크립트를 먼저 만들었다. 8월에는 리드가 구글 시트와 케어에는 등록됐지만 파트너스 DB에는 남지 않았고, 8월 18일에 `SheetLeadImportModule`을 만들었다. 10분마다 두 단계가 돈다.
 
 1. Meta Lead Ads에서 구글 시트로 새 리드를 추가한다.
 2. 구글 시트에서 파트너스 DB와 케어 API로 가져온다.
 
 `phoneHash`로 같은 전화번호를 걸러서 몇 번 실행해도 한 번만 들어가게 했다. 시트에 이미 들어간 리드는 `leadgen_id`로 걸러 중복으로 추가하지 않는다.
 
-## 같은 리드가 10분마다 다시 들어왔다
+## 같은 리드가 시트에 10분마다 쌓였다
 
-배포한 뒤 같은 리드가 크론이 돌 때마다 다시 들어오고 Slack 알림도 반복됐다. 8월 28일에 고쳤다.
+배포한 뒤 크론이 돌 때마다 같은 리드가 시트에 다시 추가되고 Slack 알림도 반복됐다. 8월 28일에 고쳤다.
 
-시트에 리드를 추가할 때 `valueInputOption: 'RAW'`를 썼는데, 구글 시트가 `leadgen_id` 같은 긴 숫자 문자열을 숫자로 바꾸면서 끝자리 정밀도가 날아갔다. 다음 크론이 시트에서 읽은 `leadgen_id`는 Meta가 준 값과 달랐고, 그래서 중복 체크를 통과해 같은 리드가 다시 들어갔다.
+확인해 보니 문제가 두 가지였다.
 
-`values.append` 대신 `batchUpdate`로 바꾸고, `leadgen_id`(B열), 전화번호(J열), 폼 ID(AC열)는 수식 `="값"`으로 넣어 문자열 타입을 강제했다.
+- 이미 등록된 리드를 `leadgen_id`로 걸러 내지 못하고 있었다.
+- 일부 행이 A열이 아니라 B열이나 X열부터 적혀 있었다.
+
+`values.append`를 `batchUpdate`로 바꾸면서 두 가지를 직접 지정했다. 기록 시작 위치는 A열(`startColumnIndex: 0`)로 고정하고, `leadgen_id`(B열), 전화번호(J열), 폼 ID(AC열)는 수식 `="값"`으로 넣어 문자열로 남게 했다.
 
 ```typescript
-const FORCE_TEXT_COLS = new Set<number>([COL.LEADGEN_ID, COL.PHONE, COL.FORM_ID]);
-
-values: row.map((val, colIdx) =>
-  FORCE_TEXT_COLS.has(colIdx) && val
-    ? { userEnteredValue: { formulaValue: `="${val}"` } }
-    : { userEnteredValue: { stringValue: val || '' } },
-),
+range: {
+  sheetId,
+  startRowIndex: startRow,
+  startColumnIndex: 0,
+},
+// ...
+FORCE_TEXT_COLS.has(colIdx) && val
+  ? { userEnteredValue: { formulaValue: `="${val}"` } }
+  : { userEnteredValue: { stringValue: val || '' } },
 ```
 
-내가 만든 중복 방지 로직이 내가 고른 입력 방식 때문에 깨진 경우였다. 중복 체크 키가 길어서 숫자로 읽히는 값이면 저장 단계에서 타입을 고정해야 한다.
+다시 배포했고, 빈 행과 잘못 들어간 행 27개는 지웠다. 다음 리드는 A열부터 한 건만 등록됐다.
+
+당시 커밋 메시지에는 `RAW` 옵션이 긴 숫자를 숫자로 바꿔 정밀도가 떨어진 것이 원인이라고 적었다. 그런데 구글 문서에서 `RAW`는 값을 해석하지 않고 그대로 저장하는 옵션이라, 이 설명은 문서와 맞지 않는다. 저장 형식과 시작 열을 한 번에 고쳐서 어느 쪽이 중복을 만들었는지는 가려내지 못했다.
 
 ## 이어서 한 것
 
